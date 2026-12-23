@@ -76,7 +76,6 @@ Send `ThatTheAltersMod.log` from the run where it went wrong. If the game crashe
 
 ## Known limits
 
-- HDR is not handled. The menu is drawn for SDR.
 - Save Now only works in the base. The game blocks saving outside.
 - Teleport only works outside, and the spots you mark last until you close the game.
 - The game can crash as it closes. It does that without the mod too.
