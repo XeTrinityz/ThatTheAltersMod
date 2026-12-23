@@ -18,19 +18,4 @@ if(NOT EXISTS "${XTKIT_DIR}/CMakeLists.txt")
 endif()
 add_subdirectory("${XTKIT_DIR}" xtkit)
 
-file(GLOB_RECURSE MOD_SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.h)
-
-add_library(ThatTheAltersMod MODULE ${MOD_SOURCES})
-set_target_properties(ThatTheAltersMod PROPERTIES SUFFIX ".asi")
-target_include_directories(ThatTheAltersMod PRIVATE src)
-target_compile_definitions(ThatTheAltersMod PRIVATE MOD_VERSION="${PROJECT_VERSION}")
-# Release keeps a PDB for reading crash reports. It is never shipped.
-target_compile_options(ThatTheAltersMod PRIVATE /W4 /WX /permissive- /utf-8 /MP $<$<CONFIG:Release>:/Zi>)
-target_link_options(ThatTheAltersMod PRIVATE $<$<CONFIG:Release>:/DEBUG /OPT:REF /OPT:ICF>)
-target_link_libraries(ThatTheAltersMod PRIVATE xtkit::xtkit)
-
-# The dev preset turns this on. A release build never has the loader.
-option(MOD_HOTLOAD "Build ThatTheAltersModDev.asi, which reloads the mod in a running game" OFF)
-if(MOD_HOTLOAD)
-    xtkit_hotload(ThatTheAltersMod)
-endif()
+xtkit_mod(ThatTheAltersMod)

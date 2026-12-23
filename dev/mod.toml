@@ -1,0 +1,17 @@
+# What xtkit's dev/pack.py puts in the release zip.
+name = "That The Alters Mod"
+folder = "TheAlters/Binaries/Win64"
+exe = "TheAlters-Win64-Shipping.exe"
+install = '''
+That The Alters Mod {version} for The Alters (Steam)
+
+1. Copy the TheAlters folder from this zip into your The Alters folder and let it merge.
+   You end up with winmm.dll next to TheAlters-Win64-Shipping.exe in TheAlters\Binaries\Win64,
+   and plugins\ThatTheAltersMod.asi beside it.
+   If another mod already gave you an ASI loader, keep yours and copy only the plugins folder.
+2. Start the game. Press F1 to open the menu, or press both sticks in on a controller.
+
+Settings and logs are kept in plugins\ThatTheAltersMod.
+To remove the mod, delete plugins\ThatTheAltersMod.asi and the plugins\ThatTheAltersMod folder.
+Delete winmm.dll too, unless another mod uses it.
+'''
