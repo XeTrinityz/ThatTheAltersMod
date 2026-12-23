@@ -190,7 +190,7 @@ namespace ttam::pages
                 if (const auto about = mood ? game::Return<ue::FText>(mood, "GetDescription") : std::nullopt)
                     entry.about = game::TextString(*about);
                 const std::string job = jobs::JobOf(alter);
-                entry.about += (entry.about.empty() ? "" : "\n") + (job.empty() ? std::string("No job.") : "Works at " + job + ".");
+                entry.about += (entry.about.empty() ? "" : "\n") + std::string("Job: ") + (job.empty() ? "none" : job);
                 for (const auto affliction : Afflictions(alter))
                     if (const auto data = game::Read<ue::UObject*>(affliction, "P9Affliction", "AfflictionData").value_or(nullptr))
                         if (const auto name = game::Read<ue::FText>(data, "P9AfflictionData", "Name"))
