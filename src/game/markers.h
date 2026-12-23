@@ -11,6 +11,7 @@
 
 namespace xt
 {
+    class Choice;
     class Slider;
     class Toggle;
 }
@@ -32,12 +33,14 @@ namespace ttam::markers
     inline constexpr size_t Kinds = static_cast<size_t>(Kind::Count);
 
     // The rows of one kind. `range` is in metres. `spent` also shows what's been taken, mined out or built on. Either can
-    // be null, for a kind that shows at any distance or has nothing to use up.
+    // be null, for a kind that shows at any distance or has nothing to use up. `style` is the kit's, for how much of each
+    // marker shows.
     struct Rows
     {
         xt::Toggle* shown = nullptr;
         xt::Slider* range = nullptr;
         xt::Toggle* spent = nullptr;
+        xt::Choice* style = nullptr;
     };
 
     // Before the first frame. In the order of Kind.

@@ -2,6 +2,7 @@
 #include "pages/pages.h"
 
 #include "game/markers.h"
+#include "xt/ui/markers.h"
 
 #include <utility>
 
@@ -114,6 +115,8 @@ namespace ttam::pages
                 rows.spent = catalog::Make<Toggle>(id + "spent", spent, spentHelp);
                 rows.shown->options.push_back(rows.spent);
             }
+            rows.style = xt::markers::ShowRow(id + "style");
+            rows.shown->options.push_back(rows.style);
             return rows;
         };
         const auto base = kind("base", "The Base", "The way back in, at any distance", 0, nullptr, nullptr);
@@ -127,7 +130,8 @@ namespace ttam::pages
         const auto outposts = kind("outposts", "Outposts", "The ones you've built", 2000, nullptr, nullptr);
         catalog::Add(tab, "Show Outside",
             {base.shown, anomalies.shown, items.shown, collectibles.shown, surface.shown, deep.shown, outposts.shown})
-            .Look("eye", "amber");
+            .Look("map-pin", "amber");
+        xt::markers::AddRows(tab, "world.look");
         markers::Use({anomalies, items, collectibles, surface, deep, outposts, base});
     }
 

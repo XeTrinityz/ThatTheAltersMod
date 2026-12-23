@@ -342,6 +342,8 @@ namespace ttam::markers
                 marker.colour = type.colour;
                 marker.glyph = point.label == "Video" ? "play" : type.glyph;
                 marker.spent = spent;
+                if (row.style)
+                    marker.show = xt::markers::Picked(*row.style);
                 marker.label = point.label;
                 marker.distance = metres;
                 list.push_back(std::move(marker));
