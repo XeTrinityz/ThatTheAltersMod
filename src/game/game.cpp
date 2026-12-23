@@ -25,6 +25,7 @@ namespace ttam::game
             const char* className;
             engine::Weak weak;
             ULONGLONG lastSearch = 0;
+            bool ready = false;
         };
 
         Cached timeSystem{"P9TimeSystem"};
@@ -50,6 +51,8 @@ namespace ttam::game
 
         std::atomic<bool> inSave = false;
         std::atomic<bool> outside = false;
+        // Game thread. What Refresh last found.
+        bool loading = false;
 
         // Game thread. A broken name would otherwise log on every tick that runs into it.
         void WarnOnce(std::string text)
@@ -70,13 +73,32 @@ namespace ttam::game
             return object ? Read<ue::UObject*>(object, className, property).value_or(nullptr) : nullptr;
         }
 
+        // The world makes its subsystems long before the game sets them up. Until then they have no config, and their
+        // functions read through null.
+        ue::UObject* Ready(Cached& cached, ue::UObject* object)
+        {
+            if (!cached.ready)
+                cached.ready = Return<bool>(object, "IsInitialized").value_or(true);
+            return cached.ready ? object : nullptr;
+        }
+
+        // A save or a chapter is still coming in. The pawn is there from the start, well before the base and its modules.
+        bool Loading()
+        {
+            const auto managers = Assets("P9ChaptersManager");
+            if (managers.empty())
+                return false;
+            return Return<bool>(managers.front(), "IsLoadingChapter").value_or(false) ||
+                   !Return<bool>(managers.front(), "IsLevelsReadyToUse").value_or(true);
+        }
+
         ue::UObject* Resolve(Cached& cached)
         {
             const auto world = engine::World();
             if (!world || !engine::Ready())
                 return nullptr;
             if (const auto object = cached.weak.Get(); object && ue::OuterOf(object) == world)
-                return object;
+                return Ready(cached, object);
 
             const ULONGLONG now = GetTickCount64();
             if (now - cached.lastSearch < 1000)
@@ -90,8 +112,9 @@ namespace ttam::game
                 if (!object || ue::OuterOf(object) != world || reinterpret_cast<ue::UObject*>(ue::ClassOf(object)) != type)
                     continue;
                 cached.weak = engine::MakeWeak(object);
+                cached.ready = false;
                 log::Info("found {} at {}", cached.className, static_cast<void*>(object));
-                return object;
+                return Ready(cached, object);
             }
             return nullptr;
         }
@@ -122,7 +145,7 @@ namespace ttam::game
     {
         const auto pawn = Pawn();
         const auto type = engine::FindClass("P9PlayableCharacterExploration");
-        return pawn && type && engine::IsA(pawn, type) ? PlayerComponent("P9ExplorationPawnStatistics") : nullptr;
+        return !loading && pawn && type && engine::IsA(pawn, type) ? PlayerComponent("P9ExplorationPawnStatistics") : nullptr;
     }
 
     ue::UObject* PlayerComponent(std::string_view className)
@@ -151,7 +174,11 @@ namespace ttam::game
 
     void Refresh(bool)
     {
-        inSave = Pawn() != nullptr;
+        loading = Loading();
+        const bool loaded = Pawn() != nullptr && !loading;
+        if (loaded != inSave)
+            log::Info("{}", loaded ? "the save is ready" : "no save now");
+        inSave = loaded;
         outside = Statistics() != nullptr;
         if (const auto time = Time())
             gamethread::Watch(engine::FindFunction(time, "OnPreSave"), &OnPreSave);
