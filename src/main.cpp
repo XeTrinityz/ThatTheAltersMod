@@ -7,6 +7,7 @@
 XT_MOD({
     .game = "The Alters",
     .version = MOD_VERSION,
+    .download = "https://www.nexusmods.com/thealters/mods/57",
     .pages = &ttam::pages::Add,
     .loaded = &ttam::pages::Loaded,
     .start = &ttam::start::Start,
