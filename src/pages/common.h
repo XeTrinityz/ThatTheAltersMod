@@ -177,7 +177,7 @@ namespace ttam::pages
             {
                 *missing = true;
                 if (report::row)
-                    Alert(L"Not available in this version");
+                    Alert(L"Not in this game version. Check for an update");
             }
     }
 
@@ -186,7 +186,7 @@ namespace ttam::pages
     {
         return [missing, ready]() -> std::string {
             if (missing && *missing)
-                return "Not available in this version";
+                return "Not in this game version. Check for an update";
             if (!gamethread::Running())
                 return NoHook;
             if (!game::HasSave())

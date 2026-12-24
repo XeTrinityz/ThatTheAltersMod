@@ -128,7 +128,7 @@ namespace ttam::pages
             auto* row = catalog::Make<Toggle>("tools.start.shaders", "Skip Shader Warmup", "Faster start, some stutter at first");
             const auto missing = NewMissing();
             row->wait = [missing]() -> std::string {
-                return *missing ? "Not available in this version" : gamethread::Running() ? "" : NoHook;
+                return *missing ? "Not in this game version. Check for an update" : gamethread::Running() ? "" : NoHook;
             };
             const auto asked = [] { return engine::FindFunction(game::Defaults("P9PsoLibrary"), "ShouldSkipBundledPsoPrecompilation"); };
             row->tick = [asked, missing] {
@@ -177,7 +177,7 @@ namespace ttam::pages
             .Look("save", "blue");
         skipIntro = catalog::Make<Toggle>("tools.start.intro", "Skip Intro", "No logos the next time you start");
         catalog::Add(tab, "Startup", {skipIntro, SkipWarmup()}).Look("bolt", "amber");
-        catalog::Add(tab, "Camera", {Distance(), Side(), View()}).Look("camera", "purple");
+        catalog::Add(tab, "Camera", {Distance(), Side(), View()}).Look("camera", "cyan");
         AddTeleport(page);
     }
 

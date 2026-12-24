@@ -38,7 +38,7 @@ namespace ttam::pages
 
         Toggle* Freeze()
         {
-            auto* row = catalog::Make<Toggle>("world.time.freeze", "Freeze Time", "The clock stops and you don't");
+            auto* row = catalog::Make<Toggle>("world.time.freeze", "Freeze Clock", "The clock stops and you don't");
             Lock(*row);
             const auto suspend = [](bool on) {
                 if (const auto time = game::Time())
@@ -83,7 +83,7 @@ namespace ttam::pages
 
         Readout* Clock()
         {
-            return catalog::Make<Readout>("world.time.clock", "Time", "", []() -> std::string {
+            return catalog::Make<Readout>("world.time.clock", "Time of Day", "", []() -> std::string {
                 struct DateTime
                 {
                     int32_t day, hour, minute;
@@ -107,7 +107,7 @@ namespace ttam::pages
             Lock(*rows.shown);
             if (range > 0)
             {
-                rows.range = catalog::Make<Slider>(id + "range", "Range", "How far away they show", 50.0f, 2000.0f, 50.0f, range, "m");
+                rows.range = catalog::Make<Slider>(id + "range", "Range", "How far away they show", 50.0f, 2000.0f, 50.0f, range, " m");
                 rows.shown->options.push_back(rows.range);
             }
             if (spent)

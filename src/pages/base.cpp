@@ -184,7 +184,7 @@ namespace ttam::pages
 
         Toggle* EndlessFilters()
         {
-            auto* row = catalog::Make<Toggle>("base.upkeep.filters", "Endless Filters", "The radiation filter never burns out");
+            auto* row = catalog::Make<Toggle>("base.upkeep.filters", "Infinite Filters", "The radiation filter never burns out");
             Lock(*row);
             row->tick = [row, pace = Pace(1000)]() mutable {
                 const auto shield = game::HasSave() && pace.Due() ? game::System("P9RadiationShieldSubsystem") : nullptr;
@@ -227,7 +227,7 @@ namespace ttam::pages
             .Look("crate", "teal");
         catalog::Add(tab, "Scanning",
             {More("base.scan.probes", "Extra Probes", "On top of what you can place now", 50, 1, "", 1, "PlacedScannersMaxCountDefaultValue"),
-                More("base.scan.range", "Extra Range", "How much further probes connect", 100, 5, "m", 100,
+                More("base.scan.range", "Extra Range", "How much further probes connect", 100, 5, " m", 100,
                     "ScannerConnectionMaxDistanceInCentimetersDefaultValue")})
             .Look("radio", "purple");
     }

@@ -76,7 +76,7 @@ namespace ttam::pages
 
         Toggle* EndlessShield()
         {
-            auto* row = catalog::Make<Toggle>("player.suit.shield", "Endless Anomaly Shield", "Its charges never run out");
+            auto* row = catalog::Make<Toggle>("player.suit.shield", "Infinite Anomaly Shield", "Its charges never run out");
             Lock(*row);
             row->tick = [pace = Pace(500)]() mutable {
                 if (!pace.Due() || !game::Outside())
@@ -132,11 +132,11 @@ namespace ttam::pages
                     {{Exploration, "ExplorationRechargerUnitsOfEnergyPerMinuteInGame"},
                         {Exploration, "InBaseRechargerUnitsOfEnergyPerMinuteInGame"}}),
                 NoRadiation(), EndlessShield()})
-            .Look("shield", "cyan");
+            .Look("shield", "emerald");
         catalog::Add(tab, "Movement", {MoveSpeed(),
                 FixedToggle("player.move.climb", "Free Climbing", "Climbs cost no energy", 0,
                     {{Climb, "EnergyCostMediumClimb"}, {Climb, "EnergyCostHighClimb"}, {Climb, "CheaperEnergyCostMediumClimb"},
-                        {Climb, "CheaperEnergyCostHighClimb"}})}).Look("footsteps", "emerald");
+                        {Climb, "CheaperEnergyCostHighClimb"}})}).Look("footsteps", "cyan");
         catalog::Add(tab, "Luminator",
             {ScaleSlider("player.light.damage", "Damage", "How fast it breaks anomalies", 100, 1000, 50,
                  {{Exploration, "FlashlightDamagePerSecond"}, {Exploration, "UpgradedFlashlightDamagePerSecond"}}),
