@@ -78,6 +78,14 @@ namespace ttam::markers
         ULONGLONG searchAgain = 0;
         engine::Weak searchedWorld;
         ULONGLONG drawnAt = 0;
+        // The markers on screen, and which of them are on something that moves.
+        struct Mover
+        {
+            size_t marker;
+            engine::Weak actor;
+        };
+        std::vector<xt::markers::Marker> drawn;
+        std::vector<Mover> movers;
         ULONGLONG askedUntil = 0;
 
         std::mutex lock;
@@ -255,6 +263,8 @@ namespace ttam::markers
             if (!shown)
                 return;
             xt::markers::Set(Name, {});
+            drawn.clear();
+            movers.clear();
             std::scoped_lock guard(lock);
             shown = false;
             camera = {};
@@ -295,11 +305,30 @@ namespace ttam::markers
             return x >= 0 && x <= 1 && y >= 0 && y <= 1;
         }
 
+        // Every frame, or a marker stutters behind whoever it's on.
+        void Move()
+        {
+            if (movers.empty())
+                return;
+            for (const auto& mover : movers)
+            {
+                const auto actor = mover.actor.Get();
+                const auto at = actor ? game::Return<ue::FVector>(actor, "K2_GetActorLocation") : std::nullopt;
+                if (!at)
+                    continue;
+                auto& position = drawn[mover.marker].position;
+                position[0] = static_cast<float>(at->X);
+                position[1] = static_cast<float>(at->Y);
+                position[2] = static_cast<float>(at->Z);
+            }
+            xt::markers::Set(Name, drawn);
+        }
+
         void Show()
         {
             const ULONGLONG now = GetTickCount64();
             if (now - drawnAt < DrawStep)
-                return;
+                return Move();
             drawnAt = now;
             const auto manager = game::Read<ue::UObject*>(game::Controller(), "PlayerController", "PlayerCameraManager").value_or(nullptr);
             const auto me = manager ? game::Return<ue::FVector>(game::Pawn(), "K2_GetActorLocation") : std::nullopt;
@@ -319,7 +348,8 @@ namespace ttam::markers
                 povLocation = location;
             }
 
-            std::vector<xt::markers::Marker> list;
+            drawn.clear();
+            movers.clear();
             for (auto& point : points)
             {
                 const auto actor = point.actor.Get();
@@ -346,14 +376,16 @@ namespace ttam::markers
                     marker.show = xt::markers::Picked(*row.style);
                 marker.label = point.label;
                 marker.distance = metres;
-                list.push_back(std::move(marker));
+                if (point.kind == Kind::Anomaly)
+                    movers.push_back({drawn.size(), engine::MakeWeak(actor)});
+                drawn.push_back(std::move(marker));
             }
             {
                 std::scoped_lock guard(lock);
                 camera = engine::MakeWeak(manager);
                 shown = true;
             }
-            xt::markers::Set(Name, std::move(list));
+            xt::markers::Set(Name, drawn);
         }
     }
 
